@@ -1,0 +1,183 @@
+html {
+  color-scheme: dark;
+  background: #030413;
+}
+
+body { margin: 0; }
+
+main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 66% 80% at 97% 110%, #fff, #e1dcff 17%, #9f9bff 34%, #584dca80 57%, transparent 78%),
+    radial-gradient(ellipse 94% 141% at 28% -20%, #000004 15%, #040619 42%, #101644 58%, #303698 72%, #8e9df4 88%, #d9e0ff 112%);
+}
+
+main::before, main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+main::before {
+  background: url("grain.svg");
+  mix-blend-mode: overlay;
+  opacity: .32;
+}
+
+main::after {
+  background: url("dust.svg");
+  mask-image: radial-gradient(ellipse 60% 42%, transparent 30%, black 75%);
+}
+
+.sky {
+  position: absolute;
+  z-index: 1;
+  width: min(100vw, 192dvh);
+  height: min(100%, 72vw);
+  container-type: size;
+  pointer-events: none;
+}
+
+.track, .track svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Radii and tilt match the ellipses in the 1600 × 1000 artwork. */
+.orbit {
+  --rx: 666;
+  --ry: 336;
+  --tilt: -17deg;
+}
+
+.outer {
+  --rx: 1040;
+  --ry: 408;
+  --tilt: -26deg;
+}
+
+/* Project each point into the stretched SVG while keeping the glass round. */
+.satellite {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: auto;
+  aspect-ratio: 1;
+  --angle: calc(var(--start) + var(--sweep) * var(--turn, 0) + var(--lap, 0deg));
+  --x: calc(var(--rx) * cos(var(--angle)));
+  --y: calc(var(--ry) * sin(var(--angle)));
+  transform: translate(-50%, -50%) translate(
+    calc((var(--x) * cos(var(--tilt)) - var(--y) * sin(var(--tilt))) * 100cqw / 1600),
+    calc((var(--x) * sin(var(--tilt)) + var(--y) * cos(var(--tilt))) * 100cqh / 1000)
+  );
+}
+
+.satellite img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.primary {
+  --start: 160deg;
+  --sweep: 7deg;
+  width: 14%;
+}
+
+.secondary {
+  --start: 330deg;
+  --sweep: 12deg;
+  width: 7.1%;
+}
+
+.far {
+  --start: 250deg;
+  --sweep: 6deg;
+  width: 1.6%;
+}
+
+.primary::before, .secondary::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -50%;
+  background: radial-gradient(closest-side, #c1caffb0, transparent);
+  transform: translate(18%, 18%);
+}
+
+.secondary::before {
+  inset: -120%;
+  background: radial-gradient(closest-side, #777aff70, transparent);
+  transform: translate(7%, 10%);
+}
+
+@property --lap {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.spark {
+  background: radial-gradient(closest-side, white 1%, #b6daff 2%, #6595ff80 6%, #4168ff36 24%, #2952ff16 44%, transparent);
+  mix-blend-mode: screen;
+}
+
+.spark::before, .spark::after {
+  content: "";
+  position: absolute;
+  inset: 49.5% 11%;
+  background: linear-gradient(90deg, transparent, #85a7ff35 30%, white 49%, white 51%, #85a7ff35 70%, transparent);
+  border-radius: 50%;
+}
+
+.spark::after { transform: rotate(90deg) scaleX(.33); }
+.north { --start: 260deg; --sweep: 24deg; width: 14%; }
+.south { --start: 70deg; --sweep: 18deg; width: 11%; }
+.east { --start: 50deg; --sweep: 11deg; width: 4%; }
+
+h1 {
+  margin: 0;
+  position: relative;
+  z-index: 2;
+  width: 47vw;
+  width: min(47vw, 88dvh);
+  max-width: calc(100% - 2 * max(env(safe-area-inset-left), env(safe-area-inset-right)));
+}
+
+h1 svg { display: block; width: 100%; }
+
+@media (max-aspect-ratio: 5/4) {
+  .sky { width: clamp(100vw, 120dvh, 114vw); height: 80%; }
+  h1 { width: clamp(47vw, 58dvh, 61vw); }
+  .primary { --start: 152deg; width: 14%; }
+  .secondary { width: 9%; }
+}
+
+@media (max-aspect-ratio: 4/5) {
+  main {
+    background:
+      radial-gradient(ellipse 80% 56% at 93% 104%, #e2e4ff, #989aff 36%, transparent 78%),
+      radial-gradient(ellipse 108% 122% at 13% -14%, #000004 10%, #040619 43%, #101644 61%, #303698 76%, #8e9df4 94%, #d9e0ff 115%);
+  }
+  .sky { height: min(80%, 170vw); }
+  h1 { width: clamp(61vw, 49dvh, 73vw); }
+  .north { width: 24%; }
+  .south { width: 18%; }
+}
+
+@media (pointer: fine) {
+  html { overscroll-behavior: none; }
+}
+
+/* Retain the centered wordmark if the browser cannot project the orbits. */
+@supports not (width: calc(1cqw * cos(0deg))) {
+  .sky { display: none; }
+}
